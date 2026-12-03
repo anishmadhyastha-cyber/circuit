@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIRCUIT — J1939 Bench Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Crisp Light Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" />
+          <path d="M7 12h3l2-4 2 8 2-4h2" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">CIRCUIT</span>
+          <span class="brand-sub">J1939 BENCH</span>
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="Dashboard sections">
+        <a href="#sec-telemetry">Telemetry</a>
+        <a href="#sec-streams">Streams</a>
+        <a href="#sec-attacks">Attack Deck</a>
+        <a href="#sec-logs">Logs</a>
+      </nav>
+
+      <div class="top-controls">
+        <div class="segmented" role="group" aria-label="Telemetry source">
+          <button id="btn-mode-sim" class="seg-btn active" type="button">Simulator</button>
+          <button id="btn-mode-serial" class="seg-btn" type="button">USB Serial</button>
+        </div>
+
+        <div id="serial-controls" class="serial-controls hidden">
+          <select id="sel-port-a" aria-label="Bus A COM port"></select>
+          <select id="sel-port-b" aria-label="Bus B COM port"></select>
+          <button id="btn-refresh-ports" class="btn-light" type="button">Refresh</button>
+          <button id="btn-connect-serial" class="btn-light-dark" type="button">Connect</button>
+        </div>
+
+        <button id="btn-reset-all" class="btn-light" type="button">Reset</button>
+
+        <div class="status-cluster">
+          <span class="node-pill" id="pill-a"><span class="dot"></span>ESP32 #1</span>
+          <span class="node-pill" id="pill-b"><span class="dot"></span>ESP32 #2</span>
+          <span class="node-pill" id="pill-atk"><span class="dot"></span><span id="pill-atk-label">IDLE</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner-err" class="banner-err hidden"></div>
+
+  <!-- Dark Technical Blueprint Body -->
+  <div class="canvas-shell">
+
+    <!-- Band 1: Corner-Bracketed Telemetry Showcase + Waveform + Stream Tabs -->
+    <section id="sec-telemetry" class="band band-grid">
+      <div class="container">
+        <div class="reticle-frame">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+
+          <div class="hero-split">
+            <!-- Left: Editorial Heading + 2-Col Tabular Spec Readout -->
+            <div class="hero-specs">
+              <div class="eyebrow-row">
+                <span class="eyebrow">BUS B · PROTECTED ECU STREAM</span>
+                <span class="meta-mono" id="val-timestamp">VAL @ — ms</span>
+              </div>
+              <h1 class="hero-title">LIVE POWERTRAIN TELEMETRY</h1>
+
+              <div class="spec-grid">
+                <div class="spec-item">
+                  <span class="spec-label">Engine Speed · EEC1 (61444)</span>
+                  <div class="spec-value"><span id="val-rpm">0.0</span><small>RPM</small></div>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Vehicle Speed · CCVS (65265)</span>
+                  <div class="spec-value"><span id="val-speed">0.0</span><small>KM/H</small></div>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Current Gear · ETC2 (61445) <span class="tag-warn" title="61445 (ETC2) is not in the original frozen PGN list">NON-FROZEN</span></span>
+                  <div class="spec-value"><span id="val-gear">N</span><small id="val-gear-raw">GEAR 0</small></div>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Accel Pedal · EEC2 (61443)</span>
+                  <div class="spec-value"><span id="val-pedal">0.0</span><small>%</small></div>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Coolant Temp · ET1 (65262)</span>
+                  <div class="spec-value"><span id="val-coolant">0</span><small>°C</small></div>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Legitimate Delivery</span>
+                  <div class="spec-value"><span id="overall-delivery">—</span><small>BUS A → B</small></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Clean Technical Trace Plot -->
+            <div class="hero-trace">
+              <div class="trace-bar">
+                <span class="eyebrow">90 S SIGNAL WAVEFORM</span>
+                <div class="trace-legend">
+                  <label class="legend-item"><input type="checkbox" id="chk-rpm" checked /><span class="swatch sw-rpm"></span>RPM</label>
+                  <label class="legend-item"><input type="checkbox" id="chk-speed" checked /><span class="swatch sw-speed"></span>SPEED</label>
+                  <label class="legend-item"><input type="checkbox" id="chk-pedal" checked /><span class="swatch sw-pedal"></span>PEDAL</label>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="trace-canvas"></canvas>
+                <div id="trace-tooltip" class="trace-tooltip hidden"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stream Selector Tabs (C-46 Selector Strip Style) -->
+        <div class="stream-selector-strip" id="stream-selector-strip"></div>
+        <div class="stream-detail-bar" id="stream-detail-bar">
+          Select a J1939 stream above to inspect live TX/RX counts, period, and source address.
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 2: 4-Column Line-Art Diagnostic Cards -->
+    <section class="band band-matte">
+      <div class="container">
+        <div class="section-head">
+          <h2>BUS HEALTH &amp; DIAGNOSTICS</h2>
+          <span class="meta-mono" id="atk-status-meta">GPIO 25 TRIGGER: LOW</span>
+        </div>
+
+        <div class="icon-grid-4">
+          <div class="icon-card">
+            <div class="icon-box">
+              <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M6 24h24M10 18l8-8 8 8M18 10v14" />
+              </svg>
+            </div>
+            <div class="icon-card-title">BUS A TRANSMIT</div>
+            <div class="icon-card-stat" id="diag-tx-total">0 FRAMES</div>
+            <div class="icon-card-sub">Attack TX: <span id="cnt-atk">0</span> · Fail: <span id="cnt-fail">0</span></div>
+          </div>
+
+          <div class="icon-card">
+            <div class="icon-box">
+              <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M6 12h24M10 18l8 8 8-8M18 26V12" />
+              </svg>
+            </div>
+            <div class="icon-card-title">BUS B RECEIVE</div>
+            <div class="icon-card-stat" id="diag-rx-total">0 FRAMES</div>
+            <div class="icon-card-sub">Protected ECU · 250 kbit/s</div>
+          </div>
+
+          <div class="icon-card">
+            <div class="icon-box">
+              <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4">
+                <polygon points="18,6 31,28 5,28" />
+                <path d="M18 15v6M18 24v1" />
+              </svg>
+            </div>
+            <div class="icon-card-title">FRAME ANOMALIES</div>
+            <div class="icon-card-stat" id="diag-anom-total">0 UNEXPECTED</div>
+            <div class="icon-card-sub">Malformed: <span id="cnt-malformed">0</span> · 11-bit: <span id="cnt-std">0</span></div>
+          </div>
+
+          <div class="icon-card">
+            <div class="icon-box">
+              <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="18" cy="18" r="11" />
+                <path d="M18 12v6l4 2" />
+              </svg>
+            </div>
+            <div class="icon-card-title">EEC1 TIMING GAP</div>
+            <div class="icon-card-stat" id="cnt-gap">0 / 0 µs</div>
+            <div class="icon-card-sub">Timeouts: <span id="diag-timeouts-total">0</span> (<span id="cnt-unexpected">0</span> unexp)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Stream Delivery Table + Attack Deck -->
+    <section class="band band-grid">
+      <div class="container two-col">
+        <div id="sec-streams" class="panel">
+          <div class="panel-head">
+            <h2>PER-STREAM DELIVERY (kStreams)</h2>
+            <span class="meta-mono">5 STREAMS + 60928 CLAIM</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PGN</th>
+                  <th>Stream</th>
+                  <th>SA</th>
+                  <th>Period</th>
+                  <th class="num">TX (A)</th>
+                  <th class="num">RX (B)</th>
+                  <th class="num">Delivery</th>
+                  <th class="num">Timeouts</th>
+                </tr>
+              </thead>
+              <tbody id="streams-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-attacks" class="panel">
+          <div class="panel-head">
+            <h2>ESP32 #1 FAULT &amp; ATTACK DECK</h2>
+            <span class="meta-mono">921600 BAUD CLI</span>
+          </div>
+
+          <div class="attack-type-grid" id="attack-type-tabs">
+            <button type="button" class="type-btn active" data-type="wrong_sa">wrong_sa</button>
+            <button type="button" class="type-btn" data-type="correct_sa">correct_sa</button>
+            <button type="button" class="type-btn" data-type="flood">flood</button>
+            <button type="button" class="type-btn" data-type="claim_conflict">claim_conflict</button>
+            <button type="button" class="type-btn" data-type="contextual">contextual</button>
+            <button type="button" class="type-btn" data-type="replay_rec">replay_rec</button>
+            <button type="button" class="type-btn" data-type="replay_play">replay_play</button>
+          </div>
+
+          <p class="attack-desc" id="attack-desc"></p>
+
+          <div class="form-grid" id="attack-params-grid">
+            <label class="field hidden" id="fld-variant">
+              <span>Variant</span>
+              <select id="inp-variant">
+                <option value="rpm_speed">rpm_speed</option>
+                <option value="speed_jump">speed_jump</option>
+                <option value="gear_mismatch">gear_mismatch</option>
+              </select>
+            </label>
+            <label class="field" id="fld-dur">
+              <span>Duration (ms)</span>
+              <input id="inp-dur" type="number" min="100" max="600000" value="4000" />
+            </label>
+            <label class="field" id="fld-sa">
+              <span>SA (hex/dec)</span>
+              <input id="inp-sa" type="text" value="0x55" />
+            </label>
+            <label class="field" id="fld-prio">
+              <span>Priority (0..7)</span>
+              <input id="inp-prio" type="number" min="0" max="7" value="3" />
+            </label>
+            <label class="field" id="fld-pgn">
+              <span>PGN</span>
+              <input id="inp-pgn" type="number" value="61444" />
+            </label>
+            <label class="field" id="fld-period">
+              <span>Period (ms)</span>
+              <input id="inp-period" type="number" min="0" max="60000" value="20" />
+            </label>
+            <label class="field" id="fld-rpm">
+              <span>RPM</span>
+              <input id="inp-rpm" type="number" min="0" max="8031" value="3000" />
+            </label>
+            <label class="field hidden" id="fld-speed">
+              <span>Speed (km/h)</span>
+              <input id="inp-speed" type="number" min="0" max="250" value="0" />
+            </label>
+            <label class="field hidden" id="fld-delta">
+              <span>Speed Delta</span>
+              <input id="inp-delta" type="number" min="0" max="250" value="100" />
+            </label>
+            <label class="field hidden" id="fld-gear">
+              <span>Gear (0..8)</span>
+              <input id="inp-gear" type="number" min="0" max="8" value="1" />
+            </label>
+          </div>
+
+          <div class="run-toggle-row">
+            <label class="chk-inline">
+              <input type="checkbox" id="chk-scripted-run" />
+              <span>Scripted Repeat (<code>run</code>)</span>
+            </label>
+            <div id="run-fields" class="run-fields hidden">
+              <label class="mini-field"><span>Reps</span><input id="inp-reps" type="number" min="1" max="1000" value="5" /></label>
+              <label class="mini-field"><span>Off (ms)</span><input id="inp-off-ms" type="number" min="0" max="600000" value="2000" /></label>
+            </div>
+          </div>
+
+          <div class="cmd-preview-row">
+            <code id="cmd-preview">attack wrong_sa sa=0x55 dur_ms=4000</code>
+          </div>
+
+          <div class="attack-actions">
+            <button id="btn-launch-atk" class="btn-outline-danger" type="button">EXECUTE ATTACK</button>
+            <button id="btn-stop-atk" class="btn-outline" type="button">STOP</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Events + Raw Serial Console -->
+    <section id="sec-logs" class="band band-matte">
+      <div class="container two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>EVENT STREAM (EVT)</h2>
+            <div class="head-actions">
+              <div class="segmented-dark" id="evt-filters">
+                <button type="button" class="seg-d active" data-filter="ALL">All</button>
+                <button type="button" class="seg-d" data-filter="ATTACK">Attack</button>
+                <button type="button" class="seg-d" data-filter="TIMEOUT">Timeout</button>
+                <button type="button" class="seg-d" data-filter="UNEXPECTED">Unexpected</button>
+              </div>
+              <a class="btn-outline btn-sm" href="/api/events/export?fmt=csv" download="circuit_events.csv">Export CSV</a>
+            </div>
+          </div>
+          <div class="table-wrap scroll-y">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Board</th>
+                  <th>Time (µs)</th>
+                  <th>Event</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="head-left">
+              <h2>SERIAL MONITOR</h2>
+              <div class="segmented-dark" id="console-tabs">
+                <button type="button" class="seg-d active" data-board="A">ESP32 #1</button>
+                <button type="button" class="seg-d" data-board="B">ESP32 #2</button>
+              </div>
+            </div>
+            <div class="head-actions">
+              <label class="chk-inline">
+                <input type="checkbox" id="chk-verbose-b" />
+                <span><code>v 1</code></span>
+              </label>
+              <button id="btn-autoscroll" class="btn-outline btn-sm active-toggle" type="button">Follow</button>
+            </div>
+          </div>
+
+          <pre id="console-output" class="console-output"></pre>
+
+          <form id="console-form" class="console-input-row">
+            <span class="prompt-tag" id="console-prompt">A &gt;</span>
+            <input id="console-input" type="text" placeholder="Command (help, status, stop, reset, v 0|1)" autocomplete="off" />
+            <button class="btn-outline" type="submit">SEND</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Crisp Light Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>CIRCUIT · 2-ESP32 J1939 Bench Console</span>
+      <span>Offline Local Session · 250 kbit/s · 921600 baud</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
