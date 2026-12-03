@@ -1,0 +1,154 @@
+{
+  "_comment": "Known value <-> byte-array and CAN ID test vectors for CIRCUIT (PROPOSED J1939-71 layouts).",
+  "id_vectors": [
+    {
+      "name": "EEC1_vehicle_ecu",
+      "priority": 3,
+      "pgn": 61444,
+      "sa": "0x00",
+      "expected_id_hex": "0x0CF00400"
+    },
+    {
+      "name": "EEC1_attacker_spoof",
+      "priority": 3,
+      "pgn": 61444,
+      "sa": "0x31",
+      "expected_id_hex": "0x0CF00431"
+    },
+    {
+      "name": "EEC2_vehicle_ecu",
+      "priority": 3,
+      "pgn": 61443,
+      "sa": "0x00",
+      "expected_id_hex": "0x0CF00300"
+    },
+    {
+      "name": "CCVS1_vehicle_ecu",
+      "priority": 6,
+      "pgn": 65265,
+      "sa": "0x00",
+      "expected_id_hex": "0x18FEF100"
+    },
+    {
+      "name": "ET1_vehicle_ecu",
+      "priority": 6,
+      "pgn": 65262,
+      "sa": "0x00",
+      "expected_id_hex": "0x18FEEE00"
+    }
+  ],
+  "payload_vectors": [
+    {
+      "message": "EEC1",
+      "description": "Engine speed 0.0 rpm (idle floor)",
+      "value": 0.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0xFF", "0xFF", "0x00", "0x00", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC1",
+      "description": "Engine speed 800.0 rpm (idle)",
+      "value": 800.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0xFF", "0xFF", "0x00", "0x19", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC1",
+      "description": "Engine speed 2200.0 rpm (cruise / compromised)",
+      "value": 2200.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0xFF", "0xFF", "0xC0", "0x44", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC1",
+      "description": "Engine speed 3500.0 rpm (max bound)",
+      "value": 3500.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0xFF", "0xFF", "0x60", "0x6D", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC1",
+      "description": "Engine speed 4500.0 rpm (out-of-bounds test)",
+      "value": 4500.0,
+      "in_bounds": false,
+      "bytes_hex": ["0xFF", "0xFF", "0xFF", "0xA0", "0x8C", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC2",
+      "description": "Accelerator pedal 0.0 %",
+      "value": 0.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0x00", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC2",
+      "description": "Accelerator pedal 50.0 %",
+      "value": 50.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0x7D", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "EEC2",
+      "description": "Accelerator pedal 100.0 %",
+      "value": 100.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0xFA", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "CCVS1",
+      "description": "Vehicle speed 0.0 km/h",
+      "value": 0.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0x00", "0x00", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "CCVS1",
+      "description": "Vehicle speed 60.5 km/h",
+      "value": 60.5,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0x80", "0x3C", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "CCVS1",
+      "description": "Vehicle speed 120.0 km/h (max bound)",
+      "value": 120.0,
+      "in_bounds": true,
+      "bytes_hex": ["0xFF", "0x00", "0x78", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "CCVS1",
+      "description": "Vehicle speed 150.0 km/h (out-of-bounds test)",
+      "value": 150.0,
+      "in_bounds": false,
+      "bytes_hex": ["0xFF", "0x00", "0x96", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "ET1",
+      "description": "Coolant temperature 20.0 degC (min bound)",
+      "value": 20.0,
+      "in_bounds": true,
+      "bytes_hex": ["0x3C", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "ET1",
+      "description": "Coolant temperature 85.0 degC (operating)",
+      "value": 85.0,
+      "in_bounds": true,
+      "bytes_hex": ["0x7D", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "ET1",
+      "description": "Coolant temperature 110.0 degC (max bound)",
+      "value": 110.0,
+      "in_bounds": true,
+      "bytes_hex": ["0x96", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    },
+    {
+      "message": "ET1",
+      "description": "Coolant temperature 130.0 degC (out-of-bounds test)",
+      "value": 130.0,
+      "in_bounds": false,
+      "bytes_hex": ["0xAA", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF", "0xFF"]
+    }
+  ]
+}

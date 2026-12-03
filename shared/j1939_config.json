@@ -1,0 +1,107 @@
+{
+  "_comment": "PROPOSED configuration for CIRCUIT prototype. Verify all J1939-71 layouts, scalings, offsets, and repetition rates against SAE J1939-71 or a confirmed DBC before vehicle or integration testing.",
+  "protocol": {
+    "frame_format": "classical_can_extended_29bit",
+    "bitrate_bps": 250000,
+    "dlc": 8,
+    "unused_byte": 255,
+    "unused_byte_hex": "0xFF",
+    "endianness": "little-endian",
+    "byte_numbering": "1-based"
+  },
+  "addresses": {
+    "vehicle_ecu": 0,
+    "vehicle_ecu_hex": "0x00",
+    "attacker_wrong_identity": 49,
+    "attacker_wrong_identity_hex": "0x31",
+    "protected_ecu": 16,
+    "protected_ecu_hex": "0x10",
+    "reserved_do_not_use": [
+      254,
+      255
+    ],
+    "reserved_hex": [
+      "0xFE",
+      "0xFF"
+    ]
+  },
+  "messages": {
+    "EEC1": {
+      "status": "PROPOSED_VERIFY_J1939_71",
+      "pgn": 61444,
+      "pgn_hex": "0xF004",
+      "priority": 3,
+      "period_ms": 20,
+      "allowed_sa": 0,
+      "signal_name": "engine_speed",
+      "spn": 190,
+      "start_byte_1based": 4,
+      "length_bytes": 2,
+      "scale": 0.125,
+      "offset": 0.0,
+      "unit": "rpm",
+      "bounds": {
+        "min": 0.0,
+        "max": 3500.0
+      }
+    },
+    "EEC2": {
+      "status": "PROPOSED_VERIFY_J1939_71",
+      "pgn": 61443,
+      "pgn_hex": "0xF003",
+      "priority": 3,
+      "period_ms": 50,
+      "allowed_sa": 0,
+      "signal_name": "accelerator_pedal_position_1",
+      "spn": 91,
+      "start_byte_1based": 2,
+      "length_bytes": 1,
+      "scale": 0.4,
+      "offset": 0.0,
+      "unit": "%",
+      "bounds": {
+        "min": 0.0,
+        "max": 100.0
+      }
+    },
+    "CCVS1": {
+      "status": "PROPOSED_VERIFY_J1939_71",
+      "pgn": 65265,
+      "pgn_hex": "0xFEF1",
+      "priority": 6,
+      "period_ms": 100,
+      "allowed_sa": 0,
+      "signal_name": "wheel_based_vehicle_speed",
+      "spn": 84,
+      "start_byte_1based": 2,
+      "length_bytes": 2,
+      "scale": 0.00390625,
+      "scale_fraction": "1/256",
+      "offset": 0.0,
+      "unit": "km/h",
+      "bounds": {
+        "min": 0.0,
+        "max": 120.0
+      }
+    },
+    "ET1": {
+      "status": "PROPOSED_VERIFY_J1939_71",
+      "pgn": 65262,
+      "pgn_hex": "0xFEEE",
+      "priority": 6,
+      "period_ms": 1000,
+      "allowed_sa": 0,
+      "signal_name": "engine_coolant_temperature",
+      "spn": 110,
+      "start_byte_1based": 1,
+      "length_bytes": 1,
+      "scale": 1.0,
+      "offset": -40.0,
+      "unit": "degC",
+      "bounds": {
+        "min": 20.0,
+        "max": 110.0
+      }
+    }
+  }
+}
